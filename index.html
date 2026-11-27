@@ -360,6 +360,13 @@
             background: linear-gradient(135deg, #C89B3C 0%, #9E7128 100%);
             color: #fff;
         }
+        .booking-date-control {
+            position: relative;
+            box-sizing: border-box;
+            width: 100%;
+            min-width: 0;
+            height: 46px;
+        }
         #booking-hijri-date {
             display: block;
             box-sizing: border-box;
@@ -376,7 +383,31 @@
             unicode-bidi: isolate;
             font-family: 'Tajawal', sans-serif;
             font-size: .82rem;
+            cursor: pointer;
         }
+        .hijri-calendar {
+            position: absolute;
+            top: calc(100% + 7px);
+            right: 0;
+            z-index: 50;
+            width: min(290px, calc(100vw - 48px));
+            padding: 12px;
+            border: 1px solid var(--btn-border);
+            border-radius: 14px;
+            background: #fffdf9;
+            box-shadow: 0 12px 30px rgba(55, 38, 15, .18);
+            direction: rtl;
+        }
+        .hijri-calendar[hidden] { display: none !important; }
+        .hijri-calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+        .hijri-calendar-title { color: #6b4b1c; font-weight: 800; font-size: .9rem; text-align: center; flex: 1; }
+        .hijri-calendar-nav { width: 32px; height: 32px; border: 1px solid #e5c987; border-radius: 9px; background: #f6e9cd; color: #8e6418; font-weight: 900; cursor: pointer; }
+        .hijri-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+        .hijri-calendar-weekday { text-align: center; color: #987c51; font-size: .65rem; font-weight: 700; padding: 5px 0; }
+        .hijri-calendar-day { min-width: 0; height: 32px; border: 1px solid transparent; border-radius: 8px; background: #fff; color: #4b351d; font-family: 'Tajawal', sans-serif; font-size: .78rem; cursor: pointer; }
+        .hijri-calendar-day:hover { border-color: #d4ad59; background: #f8edda; }
+        .hijri-calendar-day.selected { background: #b98b2f; color: white; font-weight: 800; }
+        .hijri-calendar-day:disabled { opacity: .25; cursor: default; }
         .booking-date-preview {
             min-height: 48px;
             margin: 7px 0 0;
@@ -717,7 +748,17 @@
                                     <input id="booking-date" name="booking-date" type="date" lang="en-CA" dir="ltr" aria-describedby="booking-date-preview">
                                 </div>
                                 <div id="hijri-date-panel" hidden>
-                                    <input id="booking-hijri-date" type="text" inputmode="numeric" autocomplete="off" dir="rtl" placeholder="يوم / شهر / سنة" aria-label="التاريخ الهجري">
+                                    <div class="booking-date-control">
+                                        <input id="booking-hijri-date" type="text" readonly autocomplete="off" dir="rtl" placeholder="اختر التاريخ الهجري" aria-label="اختيار التاريخ الهجري" aria-haspopup="dialog" aria-expanded="false">
+                                        <div id="hijri-calendar" class="hijri-calendar" role="dialog" aria-label="التقويم الهجري" hidden>
+                                            <div class="hijri-calendar-head">
+                                                <button type="button" class="hijri-calendar-nav" id="hijri-calendar-prev" aria-label="الشهر السابق">‹</button>
+                                                <div id="hijri-calendar-title" class="hijri-calendar-title"></div>
+                                                <button type="button" class="hijri-calendar-nav" id="hijri-calendar-next" aria-label="الشهر التالي">›</button>
+                                            </div>
+                                            <div id="hijri-calendar-grid" class="hijri-calendar-grid"></div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -928,54 +969,114 @@
             const dateInput = document.getElementById('booking-date');
             const hijriInput = document.getElementById('booking-hijri-date');
             const daySelect = document.getElementById('booking-day');
-            if (!dateInput || !daySelect || !hijriInput) return;
+            const calendar = document.getElementById('hijri-calendar');
+            const calendarGrid = document.getElementById('hijri-calendar-grid');
+            const calendarTitle = document.getElementById('hijri-calendar-title');
+            if (!dateInput || !daySelect || !hijriInput || !calendar) return;
 
             const now = new Date();
-            const localToday = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-                .toISOString().split('T')[0];
+            const localToday = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().split('T')[0];
             dateInput.min = localToday;
+            let displayedHijriMonth = null;
+            let displayedHijriYear = null;
+
+            function getHijriParts(date) {
+                const parts = new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura-nu-latn', {
+                    day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC'
+                }).formatToParts(new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())));
+                const result = {};
+                parts.forEach(part => { if (['day','month','year'].includes(part.type)) result[part.type] = Number(part.value); });
+                return result;
+            }
 
             function updateDateDetails() {
-                if (!dateInput.value) {
-                    return;
-                }
+                if (!dateInput.value) return;
                 const selectedDate = new Date(dateInput.value + 'T12:00:00');
                 const arabicDays = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
                 daySelect.value = arabicDays[selectedDate.getDay()];
-                const dates = formatBookingDates(selectedDate);
-                // ملء خانة التاريخ الهجري بصيغة يوم/شهر/سنة
-                const hijriParts = new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura-nu-latn', {
-                    day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC'
-                }).formatToParts(new Date(Date.UTC(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate())));
-                const hp = {};
-                hijriParts.forEach(part => { if (['day','month','year'].includes(part.type)) hp[part.type] = part.value; });
-                hijriInput.value = `${String(hp.day).padStart(2,'0')}/${String(hp.month).padStart(2,'0')}/${hp.year}`;
+                const hp = getHijriParts(selectedDate);
+                hijriInput.value = `${String(hp.day).padStart(2,'0')}/${String(hp.month).padStart(2,'0')}/${hp.year} هـ`;
+                if (calendar && !calendar.hidden) {
+                    displayedHijriMonth = hp.month;
+                    displayedHijriYear = hp.year;
+                    renderHijriCalendar();
+                }
             }
 
-            function updateFromHijri() {
-                const raw = normalizeDateDigits(hijriInput.value.trim());
-                const match = raw.match(/^(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{4})$/);
-                if (!match) {
-                    if (raw) showToast('اكتب التاريخ الهجري بهذا الشكل: يوم/شهر/سنة');
+            function renderHijriCalendar() {
+                if (!displayedHijriMonth || !displayedHijriYear) {
+                    const base = dateInput.value ? new Date(dateInput.value + 'T12:00:00') : new Date();
+                    const parts = getHijriParts(base);
+                    displayedHijriMonth = parts.month;
+                    displayedHijriYear = parts.year;
+                }
+                const monthNames = ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+                calendarTitle.textContent = `${monthNames[displayedHijriMonth - 1]} ${displayedHijriYear} هـ`;
+                calendarGrid.innerHTML = '';
+                ['أ','ن','ث','ر','خ','ج','س'].forEach(name => {
+                    const label = document.createElement('div');
+                    label.className = 'hijri-calendar-weekday';
+                    label.textContent = name;
+                    calendarGrid.appendChild(label);
+                });
+
+                const firstDay = hijriToGregorian(1, displayedHijriMonth, displayedHijriYear);
+                if (!firstDay) return;
+                const offset = firstDay.getUTCDay();
+                for (let i = 0; i < offset; i++) calendarGrid.appendChild(document.createElement('span'));
+                const selectedValue = dateInput.value;
+                for (let day = 1; day <= 30; day++) {
+                    const converted = hijriToGregorian(day, displayedHijriMonth, displayedHijriYear);
+                    if (!converted) break;
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'hijri-calendar-day';
+                    button.textContent = day;
+                    const value = dateToInputValue(converted);
+                    if (value === selectedValue) button.classList.add('selected');
+                    if (value < localToday) button.disabled = true;
+                    button.addEventListener('click', () => {
+                        dateInput.value = value;
+                        updateDateDetails();
+                        calendar.hidden = true;
+                        hijriInput.setAttribute('aria-expanded', 'false');
+                    });
+                    calendarGrid.appendChild(button);
+                }
+            }
+
+            function changeHijriMonth(delta) {
+                displayedHijriMonth += delta;
+                if (displayedHijriMonth > 12) { displayedHijriMonth = 1; displayedHijriYear++; }
+                if (displayedHijriMonth < 1) { displayedHijriMonth = 12; displayedHijriYear--; }
+                renderHijriCalendar();
+            }
+
+            function openHijriCalendar() {
+                if (!calendar.hidden) {
+                    calendar.hidden = true;
+                    hijriInput.setAttribute('aria-expanded', 'false');
                     return;
                 }
-                const converted = hijriToGregorian(Number(match[1]), Number(match[2]), Number(match[3]));
-                if (!converted) {
-                    showToast('التاريخ الهجري غير صحيح أو خارج نطاق التقويم');
-                    return;
-                }
-                const value = dateToInputValue(converted);
-                if (value < localToday) {
-                    showToast('فضلاً اختر تاريخًا من اليوم أو بعده');
-                    return;
-                }
-                dateInput.value = value;
-                updateDateDetails();
+                const base = dateInput.value ? new Date(dateInput.value + 'T12:00:00') : new Date();
+                const parts = getHijriParts(base);
+                displayedHijriMonth = parts.month;
+                displayedHijriYear = parts.year;
+                renderHijriCalendar();
+                calendar.hidden = false;
+                hijriInput.setAttribute('aria-expanded', 'true');
             }
 
             dateInput.addEventListener('change', updateDateDetails);
-            hijriInput.addEventListener('change', updateFromHijri);
-            hijriInput.addEventListener('keydown', event => { if (event.key === 'Enter') updateFromHijri(); });
+            hijriInput.addEventListener('click', openHijriCalendar);
+            document.getElementById('hijri-calendar-prev').addEventListener('click', () => changeHijriMonth(-1));
+            document.getElementById('hijri-calendar-next').addEventListener('click', () => changeHijriMonth(1));
+            document.addEventListener('click', event => {
+                if (!calendar.hidden && !event.target.closest('.booking-date-control')) {
+                    calendar.hidden = true;
+                    hijriInput.setAttribute('aria-expanded', 'false');
+                }
+            });
             updateDateDetails();
         }
 
@@ -1028,23 +1129,6 @@
         function sendBookingRequest(event) {
             event.preventDefault();
 
-            if (bookingDateMode === 'hijri') {
-                const hijriField = document.getElementById('booking-hijri-date');
-                const normalized = normalizeDateDigits(hijriField.value.trim());
-                const parts = normalized.match(/^(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{4})$/);
-                if (!parts) {
-                    showToast('اكتب التاريخ الهجري بهذا الشكل: يوم/شهر/سنة');
-                    hijriField.focus();
-                    return;
-                }
-                const converted = hijriToGregorian(Number(parts[1]), Number(parts[2]), Number(parts[3]));
-                if (!converted) {
-                    showToast('التاريخ الهجري غير صحيح، تأكد من اليوم والشهر والسنة');
-                    hijriField.focus();
-                    return;
-                }
-                document.getElementById('booking-date').value = dateToInputValue(converted);
-            }
             const day = document.getElementById('booking-day').value;
             const dateValue = document.getElementById('booking-date').value;
             if (!day || !dateValue) {
