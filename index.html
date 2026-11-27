@@ -297,17 +297,120 @@
             text-align: center;
         }
 
-        /* تحسين عرض الحجز على شاشات الجوال */
+        /* تنسيق الحجز المتناسق على الجوال */
         .booking-card-header-number { display: none !important; }
-        .booking-fields { align-items: end; }
-        .booking-field input[type="date"] { direction: rtl; text-align: right; }
-        .booking-contact-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; margin-top: 12px; }
+        .booking-fields {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            align-items: start;
+            gap: 10px;
+        }
+        .booking-field { min-width: 0; direction: rtl; text-align: right; }
+        .booking-field label,
+        .booking-field select,
+        .booking-field option {
+            direction: rtl;
+            text-align: right;
+            unicode-bidi: plaintext;
+        }
+        .booking-field select,
+        .booking-field input[type="date"] {
+            display: block;
+            box-sizing: border-box;
+            width: 100%;
+            min-width: 0;
+            height: 46px;
+            padding: 8px 9px;
+        }
+        .booking-field select {
+            text-align: right;
+            direction: rtl;
+        }
+        .booking-field input[type="date"] {
+            direction: ltr;
+            text-align: center;
+            unicode-bidi: isolate;
+            font-family: Arial, sans-serif;
+            font-size: 0.82rem;
+        }
+        .date-mode-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            padding: 3px;
+            margin: 0 0 6px;
+            border: 1px solid var(--btn-border);
+            border-radius: 10px;
+            background: rgba(255,255,255,.55);
+        }
+        .date-mode-button {
+            min-width: 0;
+            min-height: 28px;
+            padding: 4px 6px;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: 'Tajawal', sans-serif;
+            font-size: .75rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .date-mode-button.active {
+            background: linear-gradient(135deg, #C89B3C 0%, #9E7128 100%);
+            color: #fff;
+        }
+        #booking-hijri-date {
+            display: block;
+            box-sizing: border-box;
+            width: 100%;
+            min-width: 0;
+            height: 46px;
+            padding: 8px 9px;
+            border: 1px solid var(--btn-border);
+            border-radius: 12px;
+            background: var(--btn-bg);
+            color: var(--text-primary);
+            text-align: center;
+            direction: rtl;
+            unicode-bidi: isolate;
+            font-family: 'Tajawal', sans-serif;
+            font-size: .82rem;
+        }
+        .booking-date-preview {
+            min-height: 48px;
+            margin: 7px 0 0;
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            line-height: 1.65;
+            text-align: right;
+            direction: rtl;
+            unicode-bidi: plaintext;
+            overflow-wrap: anywhere;
+        }
+        .booking-date-preview .date-line {
+            display: block;
+            direction: rtl;
+            unicode-bidi: isolate;
+        }
+        .booking-date-preview .date-line-en {
+            direction: ltr;
+            text-align: left;
+            unicode-bidi: isolate;
+        }
+        .booking-contact-actions {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 9px;
+            margin-top: 12px;
+        }
         .booking-call-button {
             display: flex; align-items: center; justify-content: center; gap: 8px;
-            width: 100%; min-height: 46px; padding: 12px 14px; border-radius: 12px;
-            border: 1px solid var(--btn-border); background: var(--btn-bg);
-            color: var(--text-primary); font-family: 'Tajawal', sans-serif;
-            font-size: 0.9rem; font-weight: 800; cursor: pointer;
+            box-sizing: border-box; width: 100%; min-height: 46px; padding: 12px 14px;
+            border-radius: 12px; border: 1px solid var(--btn-border);
+            background: var(--btn-bg); color: var(--text-primary);
+            font-family: 'Tajawal', sans-serif; font-size: 0.9rem;
+            font-weight: 800; cursor: pointer;
         }
         .phone-choice-overlay {
             position: fixed; inset: 0; z-index: 1000; display: none;
@@ -335,11 +438,20 @@
             background: #eee5d5; color: #5b4529; font-family: 'Tajawal', sans-serif;
             font-weight: 800; cursor: pointer;
         }
-        @media (max-width: 380px) {
-            .booking-fields { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-            .booking-field select, .booking-field input { min-height: 48px; font-size: 0.9rem; }
-            .booking-submit, .booking-call-button { font-size: 0.92rem; }
+        @media (max-width: 420px) {
+            body { padding-left: 10px !important; padding-right: 10px !important; }
+            .inner-frame { padding-left: 14px !important; padding-right: 14px !important; }
+            .booking-fields { gap: 8px; }
+            .booking-field label { font-size: 0.74rem; }
+            .booking-field select, .booking-field input[type="date"], #booking-hijri-date {
+                height: 44px; padding: 7px 5px; font-size: 0.78rem;
+            }
+            .booking-date-preview { font-size: 0.64rem; }
+            .booking-submit, .booking-call-button { font-size: 0.85rem; }
             .action-card.rounded-2xl { padding: 13px; }
+        }
+        @media (max-width: 340px) {
+            .booking-fields { grid-template-columns: minmax(0, 1fr); }
         }
 
         /* تنسيق حاوية الباركود */
@@ -522,7 +634,7 @@
                                 البروفايل التعريفي للقاعة
                             </h3>
                             <p class="text-xs sm:text-sm mt-0.5" style="color: var(--text-secondary);">
-                                استعراض الصور، الباقات، وتفاصيل الخدمات
+                                استعراض الصور والفيديوهات
                             </p>
                         </div>
                     </div>
@@ -577,10 +689,6 @@
                                 <p class="text-xs mt-1" style="color: var(--text-secondary);">اختر طريقة التواصل المناسبة</p>
                             </div>
                         </div>
-                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full border"
-                              style="border-color: var(--btn-border); color: var(--text-secondary);">
-                            خدمة العملاء
-                        </span>
                     </div>
 
                     <!-- اختيار يوم وتاريخ الحجز -->
@@ -600,8 +708,17 @@
                                 </select>
                             </div>
                             <div class="booking-field">
-                                <label for="booking-date">التاريخ</label>
-                                <input id="booking-date" name="booking-date" type="date" required>
+                                <label>التاريخ</label>
+                                <div class="date-mode-switch" role="group" aria-label="نوع التاريخ">
+                                    <button type="button" class="date-mode-button active" data-date-mode="gregorian" onclick="switchDateMode('gregorian')">ميلادي</button>
+                                    <button type="button" class="date-mode-button" data-date-mode="hijri" onclick="switchDateMode('hijri')">هجري</button>
+                                </div>
+                                <div id="gregorian-date-panel">
+                                    <input id="booking-date" name="booking-date" type="date" lang="en-CA" dir="ltr" aria-describedby="booking-date-preview">
+                                </div>
+                                <div id="hijri-date-panel" hidden>
+                                    <input id="booking-hijri-date" type="text" inputmode="numeric" autocomplete="off" dir="rtl" placeholder="يوم / شهر / سنة" aria-label="التاريخ الهجري">
+                                </div>
                             </div>
                         </div>
                         <button type="submit" class="booking-submit">
@@ -743,23 +860,123 @@
         }
 
 
-        // تحديد تاريخ اليوم كأقل تاريخ متاح للحجز، ومزامنة اسم اليوم مع التقويم
+        // تنسيق التاريخ الميلادي والهجري (تقويم أم القرى) وتثبيت اتجاه النص داخل الخانات
+        function formatBookingDates(selectedDate) {
+            const gregorianArabic = selectedDate.toLocaleDateString('ar-SA-u-ca-gregory', {
+                year: 'numeric', month: 'long', day: 'numeric'
+            });
+            const gregorianEnglish = selectedDate.toLocaleDateString('en-GB', {
+                year: 'numeric', month: 'long', day: 'numeric'
+            });
+            const hijriArabic = selectedDate.toLocaleDateString('ar-SA-u-ca-islamic-umalqura', {
+                year: 'numeric', month: 'long', day: 'numeric'
+            });
+            const hijriEnglish = selectedDate.toLocaleDateString('en-GB-u-ca-islamic-umalqura', {
+                year: 'numeric', month: 'long', day: 'numeric'
+            });
+            return { gregorianArabic, gregorianEnglish, hijriArabic, hijriEnglish };
+        }
+
+        let bookingDateMode = 'gregorian';
+
+        function switchDateMode(mode) {
+            bookingDateMode = mode === 'hijri' ? 'hijri' : 'gregorian';
+            document.getElementById('gregorian-date-panel').hidden = bookingDateMode !== 'gregorian';
+            document.getElementById('hijri-date-panel').hidden = bookingDateMode !== 'hijri';
+            document.querySelectorAll('[data-date-mode]').forEach(button => {
+                button.classList.toggle('active', button.dataset.dateMode === bookingDateMode);
+            });
+        }
+
+        // تحويل الأرقام العربية والفارسية إلى أرقام لاتينية
+        function normalizeDateDigits(value) {
+            return value.replace(/[٠-٩۰-۹]/g, digit => {
+                const code = digit.charCodeAt(0);
+                return String(code >= 0x06F0 ? code - 0x06F0 : code - 0x0660);
+            });
+        }
+
+        // تحويل التاريخ الهجري (أم القرى) إلى ميلادي بمطابقة تقويم المتصفح
+        function hijriToGregorian(day, month, year) {
+            if (year < 1300 || year > 1600 || month < 1 || month > 12 || day < 1 || day > 30) return null;
+            const approximate = new Date(Date.UTC(622, 6, 19) + Math.round(
+                ((year - 1) * 354.367 + (month - 1) * 29.5306 + day - 1) * 86400000
+            ));
+            const formatter = new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura-nu-latn', {
+                day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC'
+            });
+            for (let offset = -5; offset <= 5; offset++) {
+                const candidate = new Date(approximate.getTime() + offset * 86400000);
+                const parts = formatter.formatToParts(candidate);
+                const values = {};
+                parts.forEach(part => { if (part.type === 'day' || part.type === 'month' || part.type === 'year') values[part.type] = Number(part.value); });
+                if (values.day === day && values.month === month && values.year === year) {
+                    return new Date(Date.UTC(candidate.getUTCFullYear(), candidate.getUTCMonth(), candidate.getUTCDate()));
+                }
+            }
+            return null;
+        }
+
+        function dateToInputValue(date) {
+            const year = date.getUTCFullYear();
+            const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(date.getUTCDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
         function setupBookingDate() {
             const dateInput = document.getElementById('booking-date');
+            const hijriInput = document.getElementById('booking-hijri-date');
             const daySelect = document.getElementById('booking-day');
-            if (!dateInput || !daySelect) return;
+            if (!dateInput || !daySelect || !hijriInput) return;
 
             const now = new Date();
             const localToday = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
                 .toISOString().split('T')[0];
             dateInput.min = localToday;
 
-            dateInput.addEventListener('change', () => {
-                if (!dateInput.value) return;
+            function updateDateDetails() {
+                if (!dateInput.value) {
+                    return;
+                }
                 const selectedDate = new Date(dateInput.value + 'T12:00:00');
-                const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-                daySelect.value = days[selectedDate.getDay()];
-            });
+                const arabicDays = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+                daySelect.value = arabicDays[selectedDate.getDay()];
+                const dates = formatBookingDates(selectedDate);
+                // ملء خانة التاريخ الهجري بصيغة يوم/شهر/سنة
+                const hijriParts = new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura-nu-latn', {
+                    day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC'
+                }).formatToParts(new Date(Date.UTC(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate())));
+                const hp = {};
+                hijriParts.forEach(part => { if (['day','month','year'].includes(part.type)) hp[part.type] = part.value; });
+                hijriInput.value = `${String(hp.day).padStart(2,'0')}/${String(hp.month).padStart(2,'0')}/${hp.year}`;
+            }
+
+            function updateFromHijri() {
+                const raw = normalizeDateDigits(hijriInput.value.trim());
+                const match = raw.match(/^(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{4})$/);
+                if (!match) {
+                    if (raw) showToast('اكتب التاريخ الهجري بهذا الشكل: يوم/شهر/سنة');
+                    return;
+                }
+                const converted = hijriToGregorian(Number(match[1]), Number(match[2]), Number(match[3]));
+                if (!converted) {
+                    showToast('التاريخ الهجري غير صحيح أو خارج نطاق التقويم');
+                    return;
+                }
+                const value = dateToInputValue(converted);
+                if (value < localToday) {
+                    showToast('فضلاً اختر تاريخًا من اليوم أو بعده');
+                    return;
+                }
+                dateInput.value = value;
+                updateDateDetails();
+            }
+
+            dateInput.addEventListener('change', updateDateDetails);
+            hijriInput.addEventListener('change', updateFromHijri);
+            hijriInput.addEventListener('keydown', event => { if (event.key === 'Enter') updateFromHijri(); });
+            updateDateDetails();
         }
 
         // أرقام التواصل الثلاثة (تحويلها لصيغة دولية عند الاتصال أو واتساب)
@@ -811,6 +1028,23 @@
         function sendBookingRequest(event) {
             event.preventDefault();
 
+            if (bookingDateMode === 'hijri') {
+                const hijriField = document.getElementById('booking-hijri-date');
+                const normalized = normalizeDateDigits(hijriField.value.trim());
+                const parts = normalized.match(/^(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{4})$/);
+                if (!parts) {
+                    showToast('اكتب التاريخ الهجري بهذا الشكل: يوم/شهر/سنة');
+                    hijriField.focus();
+                    return;
+                }
+                const converted = hijriToGregorian(Number(parts[1]), Number(parts[2]), Number(parts[3]));
+                if (!converted) {
+                    showToast('التاريخ الهجري غير صحيح، تأكد من اليوم والشهر والسنة');
+                    hijriField.focus();
+                    return;
+                }
+                document.getElementById('booking-date').value = dateToInputValue(converted);
+            }
             const day = document.getElementById('booking-day').value;
             const dateValue = document.getElementById('booking-date').value;
             if (!day || !dateValue) {
@@ -826,10 +1060,10 @@
                 return;
             }
 
-            const formattedDate = selectedDate.toLocaleDateString('ar-SA', {
-                year: 'numeric', month: 'long', day: 'numeric'
-            });
-            pendingBookingMessage = `السلام عليكم، أرغب بالاستفسار عن حجز قاعة الأصالة للمناسبات.\n\nاليوم: ${day}\nالتاريخ: ${formattedDate}\n\nأرجو إفادتي بالتوفر والتفاصيل. شكراً لكم.`;
+            const dates = formatBookingDates(selectedDate);
+            const englishDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const englishDay = englishDays[selectedDate.getDay()];
+            pendingBookingMessage = `السلام عليكم، أرغب بالاستفسار عن حجز قاعة الأصالة للمناسبات.\n\nاليوم: ${day} (${englishDay})\nالتاريخ الميلادي: ${dates.gregorianArabic}\nالتاريخ الهجري: ${dates.hijriArabic} هـ\n\nأرجو إفادتي بالتوفر والتفاصيل. شكرًا لكم.\n\nHello, I would like to inquire about booking Al-Asala Hall.\nDay: ${englishDay} (${day})\nGregorian date: ${dates.gregorianEnglish}\nHijri date: ${dates.hijriEnglish} AH\nPlease let me know about availability and booking details. Thank you.`;
             openPhoneChooser('whatsapp');
         }
 
