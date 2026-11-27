@@ -326,12 +326,52 @@
             text-align: right;
             direction: rtl;
         }
-        .booking-field input[type="date"] {
+        /* تثبيت خانة التاريخ الميلادي على الجوال؛ بعض متصفحات iOS تكبّرها افتراضياً */
+        #gregorian-date-panel,
+        #hijri-date-panel {
+            display: block;
+            box-sizing: border-box;
+            width: 100%;
+            min-width: 0;
+        }
+        #gregorian-date-panel[hidden],
+        #hijri-date-panel[hidden] {
+            display: none !important;
+        }
+        .booking-field input[type="date"]#booking-date {
+            -webkit-appearance: none;
+            appearance: none;
+            display: block;
+            box-sizing: border-box;
+            width: 100%;
+            min-width: 0;
+            min-height: 46px !important;
+            height: 46px !important;
+            max-height: 46px !important;
+            margin: 0;
+            padding: 0 10px;
+            line-height: 44px;
             direction: ltr;
             text-align: center;
             unicode-bidi: isolate;
             font-family: Arial, sans-serif;
             font-size: 0.82rem;
+            border: 1px solid var(--btn-border);
+            border-radius: 12px;
+            background: var(--btn-bg);
+            color: var(--text-primary);
+            overflow: hidden;
+        }
+        #booking-date::-webkit-date-and-time-value {
+            margin: 0;
+            padding: 0;
+            text-align: center;
+            line-height: normal;
+        }
+        #booking-date::-webkit-calendar-picker-indicator {
+            margin: 0;
+            padding: 0 2px;
+            max-width: 16px;
         }
         .date-mode-switch {
             display: grid;
@@ -474,8 +514,12 @@
             .inner-frame { padding-left: 14px !important; padding-right: 14px !important; }
             .booking-fields { gap: 8px; }
             .booking-field label { font-size: 0.74rem; }
-            .booking-field select, .booking-field input[type="date"], #booking-hijri-date {
-                height: 44px; padding: 7px 5px; font-size: 0.78rem;
+            .booking-field select, #booking-hijri-date {
+                height: 44px; min-height: 44px; max-height: 44px; padding: 7px 5px; font-size: 0.78rem;
+            }
+            .booking-field input[type="date"]#booking-date {
+                height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+                padding: 0 5px; font-size: 0.78rem; line-height: 42px;
             }
             .booking-date-preview { font-size: 0.64rem; }
             .booking-submit, .booking-call-button { font-size: 0.85rem; }
